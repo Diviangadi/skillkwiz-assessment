@@ -1,42 +1,82 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+const cards = [
+  {
+    title: "Skill Library",
+    gif: "/images/homepage/books.gif",
+    text: "Access our extensive library of skill assessments covering technical, professional, and soft skills for comprehensive candidate evaluation.",
+    from: "-translate-x-24 -rotate-12",
+    delay: "0ms",
+    float: "wc-float-a",
+  },
+  {
+    title: "Secure Testing",
+    gif: "/images/homepage/guard.gif",
+    text: "Our testing is done in secure content-aware environments. Candidates are authenticated through multiple identification layers including biometric verification such as facial recognition, security numbers, which are then periodically validated throughout the test.",
+    from: "translate-y-24",
+    delay: "200ms",
+    float: "wc-float-b",
+  },
+  {
+    title: "Flexible Pricing",
+    gif: "/images/homepage/dollar.gif",
+    text: "Our pricing model is designed to scale with your needs. Pay only for what you use with our credit-based system. Larger organizations can benefit from our Enterprise plan with unlimited testing and custom features.",
+    from: "translate-x-24 rotate-12",
+    delay: "400ms",
+    float: "wc-float-a",
+  },
+];
 
 export default function WhyChooseSection() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   return (
-    <section className="py-16 text-white relative overflow-hidden">
-      {/* Main container with blue background in the middle and white sides */}
-      <div className="absolute inset-0 flex">
-        {/* Middle section with blue backgrounds */}
-        <div className="w-[100%] relative">
-          {/* Top blue background */}
-          <div className="absolute top-0 left-0 right-0 h-[40%]">
-            <img
-              src="/images/homepage/why_choose_banner_2.png"
-              alt=""
-              className="w-full h-full object-cover"
-              aria-hidden="true"
-            />
-          </div>
+    <section className="py-16 text-white relative overflow-hidden bg-[#00123a]">
+      <style>{`
+        @keyframes wcFloatA { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes wcFloatB { 0%,100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+        @keyframes wcSpin { to { transform: rotate(360deg); } }
+        .wc-float-a { animation: wcFloatA 5s ease-in-out infinite; }
+        .wc-float-b { animation: wcFloatB 5s ease-in-out infinite; }
+        .wc-globe { animation: wcSpin 60s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .wc-float-a, .wc-float-b, .wc-globe { animation: none; } }
+      `}</style>
 
-          {/* Bottom blue background with globe */}
-          <div className="absolute bottom-0 left-0 right-0 h-[40%]">
-            <img
-              src="/images/homepage/why_choose_banner_2.png"
-              alt=""
-              className="w-full h-full object-cover"
-              aria-hidden="true"
-            />
-
-            {/* Globe animation on bottom background */}
-            <div className="absolute inset-0 flex justify-center items-center opacity-60">
-              <img
-                src="/images/homepage/home_globe.gif"
-                alt=""
-                className="w-full max-w-2xl"
-                aria-hidden="true"
-              />
-            </div>
-          </div>
-        </div>
+      {/* One continuous blue background (no white band) */}
+      <img
+        src="/images/homepage/why_choose_banner_2.png"
+        alt=""
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+      <div className="absolute inset-0 bg-[#00123a]/40" />
+      <div className="absolute inset-x-0 bottom-0 flex justify-center opacity-50 pointer-events-none">
+        <img
+          src="/images/homepage/home_globe.gif"
+          alt=""
+          aria-hidden="true"
+          className="w-full max-w-2xl"
+        />
       </div>
 
       <div className="max-w-6xl mx-auto px-6 relative z-10">
@@ -54,86 +94,44 @@ export default function WhyChooseSection() {
           Experience the difference SkillKwiz can make in your organization.
         </p>
 
-        {/* Card container with increased height to match image */}
-        <div className="grid md:grid-cols-3 gap-6 mb-10 justify-items-center items-stretch">
-          {/* Skill Library Card - Tilted Left */}
-          <div
-            className="bg-white rounded-lg p-6 text-black max-w-xs w-full md:w-full transform hover:-translate-y-2 transition-transform duration-300 shadow-lg z-10"
-          >
-            <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 bg-[#c3dfff] rounded-full flex items-center justify-center overflow-hidden">
-                <img
-                  src="/images/homepage/books.gif"
-                  alt=""
-                  className="w-20 h-20 object-cover"
-                  aria-hidden="true"
-                />
+        <div
+          ref={ref}
+          className="grid md:grid-cols-3 gap-6 mb-12 justify-items-center items-start"
+        >
+          {cards.map((c) => (
+            <div
+              key={c.title}
+              style={{ transitionDelay: c.delay }}
+              className={`w-full max-w-sm transition-all duration-1000 ease-out ${
+                visible ? "opacity-100 translate-x-0 translate-y-0 rotate-0" : `opacity-0 ${c.from}`
+              }`}
+            >
+              <div
+                className={`bg-white rounded-lg p-6 text-black shadow-xl hover:-translate-y-3 hover:scale-105 hover:shadow-2xl transition-transform duration-300 ${
+                  visible ? c.float : ""
+                }`}
+              >
+                <div className="flex justify-center mb-4">
+                  <div className="w-16 h-16 bg-[#c3dfff] rounded-full flex items-center justify-center overflow-hidden">
+                    <img
+                      src={c.gif}
+                      alt=""
+                      className="w-20 h-20 object-cover"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+                <h3 className="text-[#00418d] text-xl font-bold text-center mb-3">
+                  {c.title}
+                </h3>
+                <p className="text-gray-700 text-center text-sm">{c.text}</p>
               </div>
             </div>
-            <h3 className="text-[#00418d] text-xl font-bold text-center mb-3">
-              Skill Library
-            </h3>
-            <p className="text-gray-700 text-center text-sm">
-              Access our extensive library of skill assessments covering
-              technical, professional, and soft skills for comprehensive
-              candidate evaluation.
-            </p>
-          </div>
-
-          {/* Secure Testing Card - Center */}
-          <div className="bg-white rounded-lg p-6 text-black max-w-xs w-full md:w-full transform md:z-20 hover:-translate-y-2 transition-transform duration-300 shadow-lg">
-            <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 bg-[#c3dfff] rounded-full flex items-center justify-center overflow-hidden">
-                <img
-                  src="/images/homepage/guard.gif"
-                  alt=""
-                  className="w-20 h-20 object-cover"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-            <h3 className="text-[#00418d] text-xl font-bold text-center mb-3">
-              Secure Testing
-            </h3>
-            <p className="text-gray-700 text-center text-sm">
-              Our testing is done in secure content-aware environments.
-              Candidates are authenticated through multiple identification
-              layers including biometric verification such as facial
-              recognition, security numbers, which are then periodically
-              validated throughout the test.
-            </p>
-          </div>
-
-          {/* Flexible Pricing Card - Tilted Right */}
-          <div
-            className="bg-white rounded-lg p-6 text-black max-w-xs w-full md:w-full transform hover:-translate-y-2 transition-transform duration-300 shadow-lg z-10"
-          >
-            <div className="flex justify-center mb-4">
-              <div className="w-16 h-16 bg-[#c3dfff] rounded-full flex items-center justify-center overflow-hidden">
-                <img
-                  src="/images/homepage/dollar.gif"
-                  alt=""
-                  className="w-20 h-20 object-cover"
-                  aria-hidden="true"
-                />
-              </div>
-            </div>
-            <h3 className="text-[#00418d] text-xl font-bold text-center mb-3">
-              Flexible Pricing
-            </h3>
-            <p className="text-gray-700 text-center text-sm">
-              Our pricing model is designed to scale with your needs. Pay only
-              for what you use with our credit-based system. Larger
-              organizations can benefit from our Enterprise plan with unlimited
-              testing and custom features.
-            </p>
-          </div>
+          ))}
         </div>
 
         <div className="text-center mt-4 relative z-20">
-          <h3 className="text-2xl font-bold mb-4">
-            Join the Talent Revolution
-          </h3>
+          <h3 className="text-2xl font-bold mb-4">Join the Talent Revolution</h3>
           <p className="max-w-2xl mx-auto mb-8 text-sm">
             Take the first step towards transforming your hiring process. Make
             selections in line with our tried and tested platform.
