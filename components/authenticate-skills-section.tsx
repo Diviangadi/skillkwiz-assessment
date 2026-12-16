@@ -1,69 +1,96 @@
+"use client";
+
 import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+
+const left = [
+  { src: "/images/homepage/skills_1.png", alt: "Professional working at night", offset: "mt-0", float: "float-a" },
+  { src: "/images/homepage/skills_2.png", alt: "Professional in tech environment", offset: "mt-14", float: "float-b" },
+];
+const right = [
+  { src: "/images/homepage/skills_3.png", alt: "Professional at workstation", offset: "mt-0", float: "float-b" },
+  { src: "/images/homepage/skills_4.png", alt: "Business professional at a desk", offset: "mt-14", float: "float-a" },
+];
 
 export default function AuthenticateSkillsSection() {
-  return (
-    <section className="py-10 bg-white">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-8">
-          {/* Left side stacked images */}
-          <div className="relative w-full md:w-1/3 h-[400px] md:h-[500px]">
-            <div className="absolute top-0 left-0 w-[80%] h-[80%] transform -rotate-12 hover:-rotate-6 transition-transform duration-300 z-10">
-              <Image
-                src="/images/homepage/skills_1.png"
-                alt="Professional working at night"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full animate-float"
-              />
-            </div>
-            <div className="absolute bottom-0 left-[10%] w-[80%] h-[80%] transform -rotate-6 hover:rotate-0 transition-transform duration-300">
-              <Image
-                src="/images/homepage/skills_2.png"
-                alt="Professional in tech environment"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full animate-float"
-              />
-            </div>
-          </div>
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
-          {/* Center content */}
-          <div className="w-full md:w-1/3 text-center my-8 md:my-0 z-20">
-            <h2 className="text-3xl font-bold text-[#00418d] mb-4">
-              Authenticate Skills,
-              <br />
-              Simplify Hiring
-            </h2>
-            <p className="text-gray-700">
-              SkillKwiz ensures professionals are evaluated accurately in their
-              chosen fields. Our secure testing centers provide authenticated
-              skill assessments, giving you instant access to verified
-              reports—eliminating the need for lengthy technical interviews.
-            </p>
-          </div>
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
-          {/* Right side stacked images */}
-          <div className="relative w-full md:w-1/3 h-[400px] md:h-[500px]">
-            <div className="absolute top-0 right-0 w-[80%] h-[80%] transform rotate-12 hover:rotate-6 transition-transform duration-300 z-10">
-              <Image
-                src="/images/homepage/skills_3.png"
-                alt="Professional at workstation"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full animate-float"
-              />
-            </div>
-            <div className="absolute bottom-0 right-[10%] w-[80%] h-[80%] transform rotate-6 hover:rotate-0 transition-transform duration-300">
-              <Image
-                src="/images/homepage/skills_4.png"
-                alt="Business professional looking at digital interface"
-                width={350}
-                height={500}
-                className="rounded-lg object-cover w-full h-full animate-float"
-              />
-            </div>
-          </div>
+  const pics = (items: typeof left, from: "l" | "r") => (
+    <div
+      className={`flex justify-center gap-3 md:gap-4 transition-all duration-1000 ease-out ${
+        visible
+          ? "opacity-100 translate-x-0"
+          : `opacity-0 ${from === "l" ? "-translate-x-16" : "translate-x-16"}`
+      }`}
+    >
+      {items.map((p) => (
+        <div key={p.src} className={`w-1/2 max-w-[230px] ${p.offset}`}>
+          <Image
+            src={p.src}
+            alt={p.alt}
+            width={350}
+            height={521}
+            className={`w-full h-auto drop-shadow-xl hover:scale-105 transition-transform duration-300 ${
+              visible ? p.float : ""
+            }`}
+          />
         </div>
+      ))}
+    </div>
+  );
+
+  return (
+    <section className="py-12 bg-white overflow-hidden">
+      <style>{`
+        @keyframes floatA { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(1.5deg); } }
+        @keyframes floatB { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(14px) rotate(-1.5deg); } }
+        .float-a { animation: floatA 5s ease-in-out infinite; }
+        .float-b { animation: floatB 5s ease-in-out infinite; }
+        @media (prefers-reduced-motion: reduce) { .float-a, .float-b { animation: none; } }
+      `}</style>
+
+      <div
+        ref={ref}
+        className="max-w-7xl mx-auto px-6 grid gap-10 md:grid-cols-[1fr_minmax(0,380px)_1fr] items-center"
+      >
+        {pics(left, "l")}
+
+        <div
+          className={`text-center transition-all duration-1000 delay-300 ease-out ${
+            visible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
+          }`}
+        >
+          <h2 className="text-3xl font-bold text-[#00418d] mb-4">
+            Authenticate Skills,
+            <br />
+            Simplify Hiring
+          </h2>
+          <p className="text-gray-700">
+            SkillKwiz ensures professionals are evaluated accurately in their
+            chosen fields. Our secure testing centers provide authenticated
+            skill assessments, giving you instant access to verified
+            reports—eliminating the need for lengthy technical interviews.
+          </p>
+        </div>
+
+        {pics(right, "r")}
       </div>
     </section>
   );
